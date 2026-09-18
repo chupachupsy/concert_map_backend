@@ -10,7 +10,7 @@ from alembic import context
 from app.database.database import Base
 
 # Импортируем все модели, которые должны попасть в миграции
-from app.models.artist import Artist
+from app.models import Application, Artist, Concert, Group
 
 
 # Загружаем переменные из .env

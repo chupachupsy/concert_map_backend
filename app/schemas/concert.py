@@ -1,42 +1,24 @@
 from datetime import datetime
-from pydantic import BaseModel
-from typing import Optional
+
+from pydantic import BaseModel, ConfigDict
 
 
-class Artist(BaseModel):
-    id: Optional[int] = None
-    name: str
-
-    instagram_url: Optional[str] = None
-    telegram_url: Optional[str] = None
-    vk_url: Optional[str] = None
-
-
-class Venue(BaseModel):
-    name: Optional[str] = None
-    address: Optional[str] = None
-    city: Optional[str] = None
-
-    latitude: Optional[float] = None
-    longitude: Optional[float] = None
-
-
-class Concert(BaseModel):
-    id: int
+class ConcertBase(BaseModel):
+    kudago_id: int
+    artist_id: int
     title: str
+    starts_at: datetime
+    place_name: str
+    latitude: float
+    longitude: float
+    event_url: str
 
-    description: Optional[str] = None
 
-    artist: Optional[Artist] = None
-    venue: Optional[Venue] = None
+class ConcertCreate(ConcertBase):
+    pass
 
-    start_datetime: Optional[datetime] = None
 
-    price: Optional[str] = None
+class Concert(ConcertBase):
+    model_config = ConfigDict(from_attributes=True)
 
-    ticket_url: Optional[str] = None
-    event_url: Optional[str] = None
-
-    image_url: Optional[str] = None
-
-    age_restriction: Optional[str] = None
+    id: int
