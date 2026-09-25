@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:8000
 @city = msk
 @eventId = 2
+@groupId = 1
 
 ### Root
 GET {{baseUrl}}/
@@ -46,3 +47,32 @@ Accept: application/json
 ### Sync: invalid page size, expected 422
 POST {{baseUrl}}/api/sync/kudago?page_size=101
 Accept: application/json
+
+### DB groups: create group and creator's application
+POST {{baseUrl}}/api/db/groups/
+Content-Type: application/json
+
+{
+  "event_id": {{eventId}},
+  "departure_city": "Минск",
+  "shared_accommodation": true,
+  "average_age": "20–30",
+  "max_people_count": 5,
+  "user": {
+    "id": 123456789,
+    "nickname": "nikita",
+    "city": "Минск"
+  }
+}
+
+### DB groups: join existing group (set groupId from create response)
+POST {{baseUrl}}/api/db/groups/{{groupId}}/applications
+Content-Type: application/json
+
+{
+  "user": {
+    "id": 987654321,
+    "nickname": "anna",
+    "city": "Минск"
+  }
+}
