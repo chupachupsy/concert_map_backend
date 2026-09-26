@@ -1,0 +1,32 @@
+@baseUrl = http://localhost:8000
+@city = msk
+@eventId = 13
+
+### Root
+GET {{baseUrl}}/
+Accept: application/json
+
+### Health
+GET {{baseUrl}}/health
+Accept: application/json
+
+### KudaGo events: get by KudaGo event id
+GET {{baseUrl}}/api/kudago/events/{{eventId}}
+Accept: application/json
+
+### DB events: list from local DB
+GET {{baseUrl}}/api/db/events/
+Accept: application/json
+
+### DB events: get by local DB event id
+GET {{baseUrl}}/api/db/events/{{eventId}}
+Accept: application/json
+
+
+### Sync: import concerts from KudaGo into local DB
+POST {{baseUrl}}/api/sync/kudago
+Accept: application/json
+
+### Sync: small import smoke test
+POST {{baseUrl}}/api/sync/kudago?city={{city}}&page=1&page_size=1
+Accept: application/json
