@@ -1,7 +1,13 @@
-.PHONY: lint test security security-report zap access-tests
+.PHONY: lint test security security-report zap access-tests up
 
 PYTHON ?= .venv/bin/python
 env_value = $$(sed -n 's/^$(1)=//p' deploy/.env | tail -1)
+
+# Весь стек, доступный из локальной сети по имени или IP этой машины; свой адрес: make up APP_HOST=...
+up:
+	@host=$${APP_HOST:-$$(./scripts/app-host.sh)}; \
+	APP_HOST=$$host docker compose -f deploy/docker-compose.yml up --build -d && \
+	echo "Приложение: http://$$host:$$(docker compose -f deploy/docker-compose.yml port frontend 80 | sed 's/.*://')"
 
 # Статический анализ (ruff, правила в pyproject.toml) и проверка синтаксиса
 lint:

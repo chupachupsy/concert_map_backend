@@ -9,6 +9,11 @@ from app.models.rbac import Role, event_admin_events, user_roles
 from app.models.user import User
 
 
+# События, созданные вручную, получают timepad_id ниже этой границы: диапазон
+# от -1 выше неё занят одобренными заявками (timepad_id = -submission.id).
+MANUAL_EVENT_ID_CEILING = -1_000_000
+
+
 class EventAdminService:
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -73,10 +78,9 @@ class EventAdminService:
         minimum_timepad_id = await self.db.scalar(
             select(Event.timepad_id).order_by(Event.timepad_id.asc()).limit(1)
         )
-        if minimum_timepad_id is not None and minimum_timepad_id < 0:
-            timepad_id = minimum_timepad_id - 1
-        else:
-            timepad_id = -1
+        timepad_id = MANUAL_EVENT_ID_CEILING - 1
+        if minimum_timepad_id is not None:
+            timepad_id = min(minimum_timepad_id - 1, timepad_id)
 
         event = Event(timepad_id=timepad_id, **changes)
         self.db.add(event)

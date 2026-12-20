@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.dependencies import user_can_manage_event
 from app.models import Event, User
 from app.models.rbac import Role, event_admin_events
-from app.services.event_admin import EventAdminService
+from app.services.event_admin import MANUAL_EVENT_ID_CEILING, EventAdminService
 from app.services.events import EventService
 
 
@@ -99,3 +99,26 @@ async def test_event_admin_is_not_global_admin(database_client):
         assert await user_can_manage_event(user_db, event.id, session) is True
         assert await user_can_manage_event(user_db, 999999, session) is False
 
+
+
+@pytest.mark.anyio
+async def test_manual_event_does_not_take_submission_id(database_client):
+    """Вручную созданное событие не занимает -id будущей заявки."""
+    _, sessions = database_client
+
+    async with sessions.begin() as session:
+        # Фикстура вставляет события с явными id и не сдвигает последовательность.
+        await session.execute(delete(Event))
+        user = User(name="Creator", email="creator@example.com", virify=True, password_hash="hash")
+        session.add_all([
+            user,
+            Event(timepad_id=-5, title="Approved", starts_at=datetime(2026, 11, 1, tzinfo=timezone.utc)),
+        ])
+
+    async with sessions() as session:
+        service = EventAdminService(session)
+        first = await service.create_event(user, title="Manual 1", starts_at=datetime(2026, 11, 2, tzinfo=timezone.utc))
+        second = await service.create_event(user, title="Manual 2", starts_at=datetime(2026, 11, 3, tzinfo=timezone.utc))
+
+        assert first.timepad_id == MANUAL_EVENT_ID_CEILING - 1
+        assert second.timepad_id == MANUAL_EVENT_ID_CEILING - 2
